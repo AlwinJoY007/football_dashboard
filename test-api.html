@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Connection Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #1a1a1a;
+            color: white;
+            padding: 40px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .status {
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        .success {
+            background: #166534;
+            border: 2px solid #22c55e;
+        }
+        .error {
+            background: #991b1b;
+            border: 2px solid #ef4444;
+        }
+        .match-card {
+            background: #2a2a2a;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border-left: 4px solid #3b82f6;
+        }
+        button {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-bottom: 20px;
+        }
+        button:hover {
+            background: #2563eb;
+        }
+        h1 {
+            color: #3b82f6;
+        }
+        .loading {
+            color: #fbbf24;
+        }
+    </style>
+</head>
+<body>
+    <h1>🏆 Champions League API Test</h1>
+    
+    <div id="status"></div>
+    
+    <button onclick="testAPI()">🔄 Test Backend Connection</button>
+    <button onclick="window.location.href='champions-league.html'">🏠 Go to Full Dashboard</button>
+    
+    <div id="matches"></div>
+
+    <script>
+        async function testAPI() {
+            const statusDiv = document.getElementById('status');
+            const matchesDiv = document.getElementById('matches');
+            
+            statusDiv.innerHTML = '<div class="status loading">⏳ Connecting to backend server...</div>';
+            matchesDiv.innerHTML = '';
+
+            try {
+                const response = await fetch('http://localhost:3000/api/competitions/CL/matches');
+                
+                if (!response.ok) {
+                    throw new Error(`Server responded with status ${response.status}`);
+                }
+
+                const data = await response.json();
+                
+                statusDiv.innerHTML = `
+                    <div class="status success">
+                        ✅ <strong>Connection Successful!</strong><br>
+                        Backend is running on port 3000<br>
+                        Found ${data.matches ? data.matches.length : 0} matches
+                    </div>
+                `;
+
+                // Display first 5 matches as preview
+                if (data.matches && data.matches.length > 0) {
+                    let html = '<h2>Recent Matches Preview:</h2>';
+                    data.matches.slice(0, 5).forEach(match => {
+                        const homeTeam = match.homeTeam.name || 'TBD';
+                        const awayTeam = match.awayTeam.name || 'TBD';
+                        const homeScore = match.score.fullTime.home ?? '-';
+                        const awayScore = match.score.fullTime.away ?? '-';
+                        const date = new Date(match.utcDate).toLocaleString();
+                        
+                        html += `
+                            <div class="match-card">
+                                <div style="font-size: 18px; margin-bottom: 10px;">
+                                    <strong>${homeTeam}</strong> ${homeScore} - ${awayScore} <strong>${awayTeam}</strong>
+                                </div>
+                                <div style="color: #9ca3af; font-size: 14px;">
+                                    📅 ${date}<br>
+                                    Status: ${match.status} | Matchday: ${match.matchday}
+                                </div>
+                            </div>
+                        `;
+                    });
+                    matchesDiv.innerHTML = html;
+                }
+
+            } catch (error) {
+                statusDiv.innerHTML = `
+                    <div class="status error">
+                        ❌ <strong>Connection Failed!</strong><br>
+                        Error: ${error.message}<br><br>
+                        <strong>Troubleshooting:</strong><br>
+                        1. Make sure backend is running: <code>npm start</code><br>
+                        2. Check if port 3000 is available<br>
+                        3. Refresh this page
+                    </div>
+                `;
+                console.error('Test failed:', error);
+            }
+        }
+
+        // Auto-test on page load
+        window.onload = () => {
+            testAPI();
+        };
+    </script>
+</body>
+</html>

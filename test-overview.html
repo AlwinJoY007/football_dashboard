@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Test - Check Overview Updates</title>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0a0a0a;
+            color: white;
+            padding: 40px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .test-section {
+            background: #1a1a1a;
+            border: 1px solid #333;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+        h2 {
+            color: #00ff85;
+            margin-bottom: 16px;
+        }
+        .success { color: #00ff85; }
+        .error { color: #ff4444; }
+        .loading { color: #fbbf24; }
+        pre {
+            background: #000;
+            padding: 16px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-size: 12px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-top: 16px;
+        }
+        .stat-card {
+            background: #2a2a2a;
+            padding: 16px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        .stat-value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #00ff85;
+        }
+        .stat-label {
+            color: #999;
+            margin-top: 8px;
+        }
+    </style>
+</head>
+<body>
+    <h1 style="font-size: 36px; margin-bottom: 8px;">🔍 API Data Verification</h1>
+    <p style="color: #999; margin-bottom: 32px;">Checking if Premier League & La Liga overviews are updated from API</p>
+
+    <!-- Premier League Stats -->
+    <div class="test-section">
+        <h2>🦁 Premier League - Overview Stats from API</h2>
+        <div id="pl-stats" class="stat-grid">
+            <div class="stat-card">
+                <div class="stat-value" id="pl-total">-</div>
+                <div class="stat-label">Total Matches</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="pl-finished">-</div>
+                <div class="stat-label">Finished Matches</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="pl-goals">-</div>
+                <div class="stat-label">Total Goals</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="pl-avg">-</div>
+                <div class="stat-label">Avg Goals/Match</div>
+            </div>
+        </div>
+        <div id="pl-status" style="margin-top: 16px;"></div>
+    </div>
+
+    <!-- La Liga Stats -->
+    <div class="test-section">
+        <h2>🇪🇸 La Liga - Overview Stats from API</h2>
+        <div id="laliga-stats" class="stat-grid">
+            <div class="stat-card">
+                <div class="stat-value" id="pd-total">-</div>
+                <div class="stat-label">Total Matches</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="pd-finished">-</div>
+                <div class="stat-label">Finished Matches</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="pd-goals">-</div>
+                <div class="stat-label">Total Goals</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="pd-avg">-</div>
+                <div class="stat-label">Avg Goals/Match</div>
+            </div>
+        </div>
+        <div id="pd-status" style="margin-top: 16px;"></div>
+    </div>
+
+    <!-- Premier League Top Scorers -->
+    <div class="test-section">
+        <h2>⚽ Premier League - Top Scorers from API</h2>
+        <div id="pl-scorers"></div>
+    </div>
+
+    <!-- La Liga Top Scorers -->
+    <div class="test-section">
+        <h2>⚽ La Liga - Top Scorers from API</h2>
+        <div id="pd-scorers"></div>
+    </div>
+
+    <!-- Raw Data -->
+    <div class="test-section">
+        <h2>📊 Raw API Response (Premier League)</h2>
+        <pre id="pl-raw">Loading...</pre>
+    </div>
+
+    <script>
+        const BACKEND_URL = 'http://localhost:3000';
+
+        async function testPremierLeague() {
+            const statusEl = document.getElementById('pl-status');
+            
+            try {
+                statusEl.innerHTML = '<span class="loading">⏳ Fetching Premier League data...</span>';
+                
+                // Fetch matches
+                const matchesRes = await fetch(`${BACKEND_URL}/api/competitions/PL/matches`);
+                const matchesData = await matchesRes.json();
+                
+                // Calculate stats
+                const allMatches = matchesData.matches || [];
+                const finishedMatches = allMatches.filter(m => m.status === 'FINISHED');
+                const totalGoals = finishedMatches.reduce((sum, match) => {
+                    const homeGoals = match.score.fullTime.home || 0;
+                    const awayGoals = match.score.fullTime.away || 0;
+                    return sum + homeGoals + awayGoals;
+                }, 0);
+                const avgGoalsPerMatch = finishedMatches.length > 0 ? (totalGoals / finishedMatches.length).toFixed(2) : 0;
+
+                // Update UI
+                document.getElementById('pl-total').textContent = allMatches.length;
+                document.getElementById('pl-finished').textContent = finishedMatches.length;
+                document.getElementById('pl-goals').textContent = totalGoals;
+                document.getElementById('pl-avg').textContent = avgGoalsPerMatch;
+
+                statusEl.innerHTML = '<span class="success">✅ Premier League overview stats successfully loaded from API!</span>';
+
+                // Show raw data preview
+                document.getElementById('pl-raw').textContent = JSON.stringify({
+                    totalMatches: allMatches.length,
+                    finishedMatches: finishedMatches.length,
+                    totalGoals: totalGoals,
+                    avgGoalsPerMatch: avgGoalsPerMatch,
+                    sampleMatch: allMatches[0]
+                }, null, 2);
+
+                // Fetch top scorers
+                fetchPLScorers();
+
+            } catch (error) {
+                statusEl.innerHTML = `<span class="error">❌ Error: ${error.message}</span>`;
+                document.getElementById('pl-raw').textContent = `Error: ${error.message}`;
+            }
+        }
+
+        async function fetchPLScorers() {
+            try {
+                const scorersRes = await fetch(`${BACKEND_URL}/api/competitions/PL/scorers`);
+                const scorersData = await scorersRes.json();
+                
+                const topScorers = scorersData.scorers?.slice(0, 5) || [];
+                
+                let html = '<div style="display: grid; gap: 12px;">';
+                topScorers.forEach((scorer, i) => {
+                    html += `
+                        <div style="background: #2a2a2a; padding: 16px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center;">
+                            <div style="display: flex; align-items: center; gap: 12px;">
+                                <div style="background: #00ff85; color: #000; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold;">${i + 1}</div>
+                                <div>
+                                    <div style="font-weight: 600;">${scorer.player.name}</div>
+                                    <div style="color: #999; font-size: 14px;">${scorer.team.name}</div>
+                                </div>
+                            </div>
+                            <div style="text-align: right;">
+                                <div style="font-size: 24px; font-weight: bold; color: #00ff85;">${scorer.numberOfGoals}</div>
+                                <div style="color: #999; font-size: 12px;">Goals</div>
+                            </div>
+                        </div>
+                    `;
+                });
+                html += '</div>';
+                
+                document.getElementById('pl-scorers').innerHTML = html;
+            } catch (error) {
+                document.getElementById('pl-scorers').innerHTML = `<span class="error">❌ Error fetching scorers: ${error.message}</span>`;
+            }
+        }
+
+        async function testLaLiga() {
+            const statusEl = document.getElementById('pd-status');
+            
+            try {
+                statusEl.innerHTML = '<span class="loading">⏳ Fetching La Liga data...</span>';
+                
+                // Fetch matches
+                const matchesRes = await fetch(`${BACKEND_URL}/api/competitions/PD/matches`);
+                const matchesData = await matchesRes.json();
+                
+                // Calculate stats
+                const allMatches = matchesData.matches || [];
+                const finishedMatches = allMatches.filter(m => m.status === 'FINISHED');
+                const totalGoals = finishedMatches.reduce((sum, match) => {
+                    const homeGoals = match.score.fullTime.home || 0;
+                    const awayGoals = match.score.fullTime.away || 0;
+                    return sum + homeGoals + awayGoals;
+                }, 0);
+                const avgGoalsPerMatch = finishedMatches.length > 0 ? (totalGoals / finishedMatches.length).toFixed(2) : 0;
+
+                // Update UI
+                document.getElementById('pd-total').textContent = allMatches.length;
+                document.getElementById('pd-finished').textContent = finishedMatches.length;
+                document.getElementById('pd-goals').textContent = totalGoals;
+                document.getElementById('pd-avg').textContent = avgGoalsPerMatch;
+
+                statusEl.innerHTML = '<span class="success">✅ La Liga overview stats successfully loaded from API!</span>';
+
+                // Fetch top scorers
+                fetchPDScorers();
+
+            } catch (error) {
+                statusEl.innerHTML = `<span class="error">❌ Error: ${error.message}</span>`;
+            }
+        }
+
+        async function fetchPDScorers() {
+            try {
+                const scorersRes = await fetch(`${BACKEND_URL}/api/competitions/PD/scorers`);
+                const scorersData = await scorersRes.json();
+                
+                const topScorers = scorersData.scorers?.slice(0, 5) || [];
+                
+                let html = '<div style="display: grid; gap: 12px;">';
+                topScorers.forEach((scorer, i) => {
+                    html += `
+                        <div style="background: #2a2a2a; padding: 16px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center;">
+                            <div style="display: flex; align-items: center; gap: 12px;">
+                                <div style="background: #ee2e4e; color: #fff; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold;">${i + 1}</div>
+                                <div>
+                                    <div style="font-weight: 600;">${scorer.player.name}</div>
+                                    <div style="color: #999; font-size: 14px;">${scorer.team.name}</div>
+                                </div>
+                            </div>
+                            <div style="text-align: right;">
+                                <div style="font-size: 24px; font-weight: bold; color: #ee2e4e;">${scorer.numberOfGoals}</div>
+                                <div style="color: #999; font-size: 12px;">Goals</div>
+                            </div>
+                        </div>
+                    `;
+                });
+                html += '</div>';
+                
+                document.getElementById('pd-scorers').innerHTML = html;
+            } catch (error) {
+                document.getElementById('pd-scorers').innerHTML = `<span class="error">❌ Error fetching scorers: ${error.message}</span>`;
+            }
+        }
+
+        // Run tests on page load
+        window.addEventListener('DOMContentLoaded', () => {
+            testPremierLeague();
+            testLaLiga();
+        });
+    </script>
+</body>
+</html>
