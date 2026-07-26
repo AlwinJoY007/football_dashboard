@@ -49,8 +49,24 @@ Built with a Node.js/Express backend proxy to fetch live data from Football-Data
      - Premier League (Purple/Green theme)
      - La Liga (Red/Gold theme)
 
-#
-```
+
+## 🌐 Cloud Deployment Guide
+
+Because this application uses a **Node.js Express backend proxy** to securely fetch data from Football-Data.org and prevent CORS issues, hosting static files alone (like standard GitHub Pages without a backend) will not execute `server.js`.
+
+### Recommended Platform: Render.com (Free & Easy)
+1. Push your repository to GitHub (`AlwinJoY007/FOOTBALL_DASHBOARD`).
+2. Log into [Render.com](https://render.com) and click **New +** -> **Web Service**.
+3. Connect your repository `AlwinJoY007/FOOTBALL_DASHBOARD`.
+4. Configure settings:
+   - **Environment**: Node
+   - **Build Command**: `npm install`
+   - **Start Command**: `npm start`
+5. Add Environment Variables:
+   - `FOOTBALL_API_TOKEN`: `0d32ecdb9a1d483a9d78d599fbe110cf`
+6. Click **Create Web Service**. Render will build and host both your frontend and API backend!
+
+---
 
 ## 📡 API Endpoints
 
