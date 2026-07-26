@@ -156,9 +156,9 @@
                 <a href="#matches" class="bg-red-600 hover:bg-red-700 text-white px-10 py-4 rounded-full text-lg font-semibold transition btn-primary shadow-lg shadow-red-600/50">
                     View Live Matches
                 </a>
-                <button class="border-2 border-white hover:border-red-600 hover:bg-red-600 text-white px-10 py-4 rounded-full text-lg font-semibold transition btn-primary">
+                <a href="#teams" class="border-2 border-white hover:border-red-600 hover:bg-red-600 text-white px-10 py-4 rounded-full text-lg font-semibold transition btn-primary text-center">
                     Explore Teams
-                </button>
+                </a>
             </div>
         </div>
 
@@ -482,12 +482,17 @@
         }
 
         function filterMatches(filterType) {
+            currentFilter = filterType;
+            
             document.querySelectorAll('.filter-btn').forEach(btn => {
                 btn.classList.remove('bg-red-600', 'hover:bg-red-700');
                 btn.classList.add('bg-gray-800', 'hover:bg-gray-700');
             });
-            event.target.classList.remove('bg-gray-800', 'hover:bg-gray-700');
-            event.target.classList.add('bg-red-600', 'hover:bg-red-700');
+            if (window.event && window.event.target) {
+                const targetBtn = window.event.target.closest('.filter-btn') || window.event.target;
+                targetBtn.classList.remove('bg-gray-800', 'hover:bg-gray-700');
+                targetBtn.classList.add('bg-red-600', 'hover:bg-red-700');
+            }
 
             let filteredMatches = allMatches;
             if (filterType === 'all') filteredMatches = allMatches;
@@ -515,8 +520,8 @@
                 const matchDate = new Date(match.utcDate);
                 const dateStr = matchDate.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
                 const status = getMatchStatus(match.status);
-                const homeScore = match.score.fullTime.home ?? match.score.fullTime.home;
-                const awayScore = match.score.fullTime.away ?? match.score.fullTime.away;
+                const homeScore = match.score?.fullTime?.home ?? null;
+                const awayScore = match.score?.fullTime?.away ?? null;
                 const homeCrest = match.homeTeam.crest || '';
                 const awayCrest = match.awayTeam.crest || '';
                 const homeName = match.homeTeam.name || match.homeTeam.shortName || 'TBD';
@@ -747,9 +752,10 @@
         }
 
         function displayStandings(standingsData) {
-            if (!standingsData || !standingsData[0]) return;
-            const leagueStage = standingsData.find(s => s.stage === 'LEAGUE_STAGE') || standingsData[0];
-            const table = leagueStage.table;
+            if (!standingsData || !Array.isArray(standingsData) || standingsData.length === 0) return;
+            const leagueStage = standingsData.find(s => s.type === 'TOTAL' || s.stage === 'REGULAR_SEASON' || s.stage === 'LEAGUE_STAGE') || standingsData[0];
+            const table = leagueStage?.table;
+            if (!table || !Array.isArray(table)) return;
             
             const tbody = document.querySelector('#standings tbody');
             if (!tbody) return;

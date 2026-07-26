@@ -11,6 +11,7 @@ const FOOTBALL_API_URL = process.env.FOOTBALL_API_URL;
 // Middleware
 app.use(cors());
 app.use(express.json());
+app.use(express.static(__dirname));
 
 // Rate limiting to avoid hitting API limits
 const requestCache = new Map();

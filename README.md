@@ -111,12 +111,12 @@ football/
 ├── champions-league.html       # UCL dashboard (Blue theme)
 ├── premier-league.html         # PL dashboard (Purple/Green theme)
 ├── la-liga.html                # La Liga dashboard (Red/Gold theme)
-├── test-overview.html          # API data verification tool
-├── server.js                   # Backend Express server
+├── server.js                   # Backend Express server & static file host
 ├── package.json                # Node.js dependencies
 ├── .env                        # Environment variables (API tokens)
-├── chanpions/                  # Video files
-│   └── 9619e05073bec808551005c99ab8ba8a.mp4
+├── champions/                  # Video files
+│   ├── 9619e05073bec808551005c99ab8ba8a.mp4
+│   └── premier.mp4
 └── README.md                   # Documentation
 ```
 

@@ -165,7 +165,7 @@
         <!-- Video Background -->
         <div class="absolute inset-0 video-container">
             <video autoplay muted loop playsinline>
-                <source src="chanpions/9619e05073bec808551005c99ab8ba8a.mp4" type="video/mp4">
+                <source src="champions/9619e05073bec808551005c99ab8ba8a.mp4" type="video/mp4">
                 Your browser does not support the video tag.
             </video>
             <div class="absolute inset-0 bg-gradient-to-b from-black/70 via-black/50 to-black"></div>
@@ -195,9 +195,9 @@
                 <a href="#matches" class="bg-blue-600 hover:bg-blue-700 text-white px-10 py-4 rounded-full text-lg font-semibold transition btn-primary shadow-lg shadow-blue-600/50">
                     View Live Matches
                 </a>
-                <button class="border-2 border-white hover:border-blue-600 hover:bg-blue-600 text-white px-10 py-4 rounded-full text-lg font-semibold transition btn-primary">
+                <a href="#teams" class="border-2 border-white hover:border-blue-600 hover:bg-blue-600 text-white px-10 py-4 rounded-full text-lg font-semibold transition btn-primary text-center">
                     Explore Teams
-                </button>
+                </a>
             </div>
         </div>
 
@@ -548,13 +548,18 @@
 
         // Filter matches by status
         function filterMatches(filterType) {
+            currentFilter = filterType;
+            
             // Update button styles
             document.querySelectorAll('.filter-btn').forEach(btn => {
                 btn.classList.remove('bg-blue-600', 'hover:bg-blue-700');
                 btn.classList.add('bg-gray-800', 'hover:bg-gray-700');
             });
-            event.target.classList.remove('bg-gray-800', 'hover:bg-gray-700');
-            event.target.classList.add('bg-blue-600', 'hover:bg-blue-700');
+            if (window.event && window.event.target) {
+                const targetBtn = window.event.target.closest('.filter-btn') || window.event.target;
+                targetBtn.classList.remove('bg-gray-800', 'hover:bg-gray-700');
+                targetBtn.classList.add('bg-blue-600', 'hover:bg-blue-700');
+            }
 
             let filteredMatches = allMatches;
 
@@ -599,10 +604,10 @@
                 });
                 
                 const status = getMatchStatus(match.status);
-                const homeScore = match.score.fullTime.home ?? match.score.fullTime.home;
-                const awayScore = match.score.fullTime.away ?? match.score.fullTime.away;
-                const halfTimeHome = match.score.halfTime.home ?? '-';
-                const halfTimeAway = match.score.halfTime.away ?? '-';
+                const homeScore = match.score?.fullTime?.home ?? null;
+                const awayScore = match.score?.fullTime?.away ?? null;
+                const halfTimeHome = match.score?.halfTime?.home ?? '-';
+                const halfTimeAway = match.score?.halfTime?.away ?? '-';
                 
                 // Get team crests
                 const homeCrest = match.homeTeam.crest || '';
@@ -889,11 +894,12 @@
 
         // Display standings table
         function displayStandings(standingsData) {
-            if (!standingsData || !standingsData[0]) return;
+            if (!standingsData || !Array.isArray(standingsData) || standingsData.length === 0) return;
             
-            // Get the league stage standings
-            const leagueStage = standingsData.find(s => s.stage === 'LEAGUE_STAGE') || standingsData[0];
-            const table = leagueStage.table;
+            // Get the standings table
+            const leagueStage = standingsData.find(s => s.type === 'TOTAL' || s.stage === 'LEAGUE_STAGE' || s.stage === 'REGULAR_SEASON') || standingsData[0];
+            const table = leagueStage?.table;
+            if (!table || !Array.isArray(table)) return;
             
             const tbody = document.querySelector('#standings tbody');
             if (!tbody) return;

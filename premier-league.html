@@ -95,6 +95,19 @@
         .pl-gradient {
             background: linear-gradient(135deg, #0f172a 0%, #3d195b 50%, #0f172a 100%);
         }
+
+        .video-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .video-container video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
     </style>
 </head>
 <body class="bg-black text-white">
@@ -126,12 +139,13 @@
 
     <!-- Hero Section -->
     <section class="relative h-screen flex items-center justify-center pt-20 overflow-hidden">
-        <div class="absolute inset-0 bg-gradient-to-br from-purple-950 via-black to-black"></div>
-        
-        <!-- Animated elements -->
-        <div class="absolute inset-0 opacity-20">
-            <div class="absolute top-20 left-10 w-72 h-72 bg-purple-600 rounded-full filter blur-3xl animate-pulse"></div>
-            <div class="absolute bottom-20 right-10 w-96 h-96 bg-purple-800 rounded-full filter blur-3xl animate-pulse" style="animation-delay: 1s;"></div>
+        <!-- Video Background -->
+        <div class="absolute inset-0 video-container">
+            <video autoplay muted loop playsinline>
+                <source src="champions/premier.mp4" type="video/mp4">
+                Your browser does not support the video tag.
+            </video>
+            <div class="absolute inset-0 bg-gradient-to-b from-black/70 via-black/50 to-black"></div>
         </div>
 
         <div class="relative z-10 text-center px-4 max-w-5xl mx-auto">
@@ -157,9 +171,9 @@
                 <a href="#matches" class="bg-purple-600 hover:bg-purple-700 text-white px-10 py-4 rounded-full text-lg font-semibold transition btn-primary shadow-lg shadow-purple-600/50">
                     View Live Matches
                 </a>
-                <button class="border-2 border-white hover:border-purple-600 hover:bg-purple-600 text-white px-10 py-4 rounded-full text-lg font-semibold transition btn-primary">
+                <a href="#teams" class="border-2 border-white hover:border-purple-600 hover:bg-purple-600 text-white px-10 py-4 rounded-full text-lg font-semibold transition btn-primary text-center">
                     Explore Teams
-                </button>
+                </a>
             </div>
         </div>
 
@@ -483,12 +497,17 @@
         }
 
         function filterMatches(filterType) {
+            currentFilter = filterType;
+            
             document.querySelectorAll('.filter-btn').forEach(btn => {
                 btn.classList.remove('bg-purple-600', 'hover:bg-purple-700');
                 btn.classList.add('bg-gray-800', 'hover:bg-gray-700');
             });
-            event.target.classList.remove('bg-gray-800', 'hover:bg-gray-700');
-            event.target.classList.add('bg-purple-600', 'hover:bg-purple-700');
+            if (window.event && window.event.target) {
+                const targetBtn = window.event.target.closest('.filter-btn') || window.event.target;
+                targetBtn.classList.remove('bg-gray-800', 'hover:bg-gray-700');
+                targetBtn.classList.add('bg-purple-600', 'hover:bg-purple-700');
+            }
 
             let filteredMatches = allMatches;
             if (filterType === 'all') filteredMatches = allMatches;
@@ -516,8 +535,8 @@
                 const matchDate = new Date(match.utcDate);
                 const dateStr = matchDate.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
                 const status = getMatchStatus(match.status);
-                const homeScore = match.score.fullTime.home ?? match.score.fullTime.home;
-                const awayScore = match.score.fullTime.away ?? match.score.fullTime.away;
+                const homeScore = match.score?.fullTime?.home ?? null;
+                const awayScore = match.score?.fullTime?.away ?? null;
                 const homeCrest = match.homeTeam.crest || '';
                 const awayCrest = match.awayTeam.crest || '';
                 const homeName = match.homeTeam.name || match.homeTeam.shortName || 'TBD';
@@ -748,9 +767,10 @@
         }
 
         function displayStandings(standingsData) {
-            if (!standingsData || !standingsData[0]) return;
-            const leagueStage = standingsData.find(s => s.stage === 'LEAGUE_STAGE') || standingsData[0];
-            const table = leagueStage.table;
+            if (!standingsData || !Array.isArray(standingsData) || standingsData.length === 0) return;
+            const leagueStage = standingsData.find(s => s.type === 'TOTAL' || s.stage === 'REGULAR_SEASON' || s.stage === 'LEAGUE_STAGE') || standingsData[0];
+            const table = leagueStage?.table;
+            if (!table || !Array.isArray(table)) return;
             
             const tbody = document.querySelector('#standings tbody');
             if (!tbody) return;
